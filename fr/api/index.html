@@ -35,6 +35,9 @@
 .ppf-col h2{margin:0 0 4px;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7FCDA0}
 .ppf-col a{font-size:14px;color:#c7d0db;text-decoration:none;line-height:1.35}
 .ppf-col a:hover{color:#fff}
+.ppf-col a.ppf-off{display:none;font-size:13px;line-height:1.45;color:#9fb0c4}
+html.pp-locked .ppf-col a.ppf-on{display:none}
+html.pp-locked .ppf-col a.ppf-off{display:block}
 .ppf-bottom{max-width:1180px;margin:0 auto;padding:14px 24px 20px;border-top:1px solid #22344F;font-size:12.5px;color:#7d93ab}
 @media(max-width:760px){.ppf-in{padding:28px 18px 20px;gap:22px}.ppf-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.ppf-bottom{padding:12px 18px 18px;text-align:center}}
 .pp-gate{display:none}
@@ -179,9 +182,10 @@ if(!ok())document.documentElement.classList.add('pp-locked');})();</script>
 <footer class="ppf"><div class="ppf-in">
 <div class="ppf-brand"><a href="/fr" aria-label="Proplace"><img src="/logo.png" alt="Proplace"></a><p>Votre AI Corporate Developer</p></div>
 <nav class="ppf-cols" aria-label="Proplace">
-<div class="ppf-col"><h2>Proplace</h2><a href="/fr/solutions/">Vous êtes…</a><a href="/actualites/">Opérations récentes</a><a href="/fr/demo">Démo du cockpit</a></div>
-<div class="ppf-col"><h2>La veille</h2><a href="/actualites/">Les opérations du jour</a><a href="/actualites/operations/secteurs/">Les 36 marchés</a><a href="/fr/newsletter">Newsletter</a></div>
-<div class="ppf-col"><h2>Données &amp; API</h2><a href="/fr/api/">API</a><a href="/fr/ai-data/">AI Data</a><a href="/fr/data-partners/">Data partners</a></div>
+<div class="ppf-col"><h2>Proplace</h2><a href="/fr/solutions/">Vous êtes…</a><a href="/fr/demo">Démo du cockpit</a></div>
+<div class="ppf-col"><h2>La veille</h2><a href="/actualites/">Opérations récentes</a><a href="/actualites/operations/secteurs/">Les 36 marchés</a><a href="/fr/newsletter">Newsletter</a></div>
+<!-- 17/12/2026 — déconnecté (html.pp-locked), chaque entrée dit à qui elle est ouverte (miroir de Footer.tsx) -->
+<div class="ppf-col"><h2>Données &amp; API</h2><a class="ppf-on" href="/fr/api/">API</a><a class="ppf-on" href="/fr/ai-data/">AI Data</a><a class="ppf-on" href="/fr/data-partners/">Data partners</a><a class="ppf-off" href="/fr/api/">L’API Proplace est ouverte aux comptes Standard ou Entreprise.</a><a class="ppf-off" href="/fr/ai-data/">AI Data est ouvert aux comptes Standard ou Entreprise.</a><a class="ppf-off" href="/fr/data-partners/">Data Partners est ouvert aux comptes Standard ou Entreprise.</a></div>
 <div class="ppf-col"><h2>Compte</h2><a href="/fr#login">Se connecter</a></div>
 </nav></div><div class="ppf-bottom"><span>© 2026 Proplace</span></div></footer>
 </body>
