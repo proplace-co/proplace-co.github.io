@@ -1,4 +1,28 @@
+# robots.txt de proplace.co (17/12/2026, audit seo-geo-minimum.md, decision D2 d'Alexandre).
+#
+# Tous les robots : tout est ouvert. Les moteurs de recherche et les robots de reponse des IA (Googlebot, Bingbot,
+# OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot, Claude-User) suivent ce groupe : rien ne leur est ferme.
 User-agent: *
 Allow: /
 
+# Les seuls robots d'ENTRAINEMENT des modeles : fermes sur les memos /analysis/ et les dossiers /research/ (ce que vend
+# AI Data), ouverts partout ailleurs. Les citations des IA passent par leurs robots de recherche, qui restent ouverts.
+# ATTENTION : un robot nomme dans un groupe n'obeit plus au groupe "*" : tout Disallow ajoute un jour au groupe "*"
+# doit etre recopie ici (tests/test_these_editeur_1712.py le verifie).
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: Bytespider
+User-agent: cohere-training-data-crawler
+Disallow: /analysis/
+Disallow: /en/analysis/
+Disallow: /research/
+Disallow: /en/research/
+Allow: /
+
 Sitemap: https://proplace.co/sitemap.xml
+Sitemap: https://proplace.co/sitemap-news.xml
+Sitemap: https://proplace.co/sitemap-these.xml
