@@ -38,8 +38,8 @@
  * Défilement interne : la chronologie suit l'étape en cours tant que le visiteur ne
  * fait pas défiler lui-même ; s'il remonte lire, on ne le ramène plus de force.
  *
- * Look : celui de proplace.co (Instrument Sans, vert #12A150, encres navy, filets
- * #E3E8F0) — lu dans les tokens --pp-* de la page hôte quand ils existent.
+ * Look : celui de proplace.co (Instrument Sans, vert #177A55, encres navy, filets
+ * #DCE5DF) — lu dans les tokens --pp-* de la page hôte quand ils existent.
  *
  * Événements : `pp-run-done` (detail = état) quand le run se termine sous nos yeux,
  * `pp-run-state` à chaque rafraîchissement.
@@ -76,16 +76,16 @@
   var CSS = '' +
     ':host{display:block;color:var(--ink);' +
     'font-family:var(--pp-body,"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif);' +
-    '--bg:var(--pp-bg,#ffffff);--ink:var(--pp-ink,#16233A);--ink2:var(--pp-ink-2,#4B5E78);--mute:var(--pp-ink-3,#61708A);' +
-    '--faint:var(--pp-ink-4,#8FA0B8);--line:var(--pp-line,#E3E8F0);--wash:var(--pp-bg-zone,#F9FBFD);' +
-    '--acc:var(--pp-green,#12A150);--run:var(--pp-navy,#0F1D33);--ok:var(--pp-green-tx,#0E7F3F);' +
-    '--ok-wash:var(--pp-green-bg,#E7F6EE);--ok-bd:var(--pp-green-bd,#BFE6CF);--warn:#96690E;--warn-dot:var(--pp-amber,#E0A81E);--err:#C0353A;' +
+    '--bg:var(--pp-bg,#ffffff);--ink:var(--pp-ink,#0B3B2C);--ink2:var(--pp-ink-2,#4F6357);--mute:var(--pp-ink-3,#637569);' +
+    '--faint:var(--pp-ink-4,#8A9C91);--line:var(--pp-line,#DCE5DF);--wash:var(--pp-bg-zone,#F6F9F7);' +
+    '--acc:var(--pp-green,#177A55);--run:var(--pp-navy,#0B3B2C);--ok:var(--pp-green-tx,#177A55);' +
+    '--ok-wash:var(--pp-green-bg,#EAF2EC);--ok-bd:var(--pp-green-bd,#C9DDD0);--warn:#96690E;--warn-dot:var(--pp-amber,#E0A81E);--err:#C0353A;' +
     '--mono:var(--pp-body,"Instrument Sans",system-ui,sans-serif)}' +
-    ':host([theme=dark]){--bg:#0F1D33;--ink:#EEF2F7;--ink2:#C9D6E6;--mute:#8FA0B8;--faint:#61708A;--line:#1B2F4E;' +
-    '--wash:#13243F;--acc:#3FCB7E;--run:#C9D6E6;--ok:#6EDCA2;--ok-wash:#0E3424;--ok-bd:#1E5A3C;--warn:#F0C25A;--warn-dot:#F0C25A;--err:#FF8A8F}' +
+    ':host([theme=dark]){--bg:#0B3B2C;--ink:#E9EFEB;--ink2:#C3D2C8;--mute:#8A9C91;--faint:#637569;--line:#0D4A34;' +
+    '--wash:#133F2A;--acc:#3FCB7E;--run:#C3D2C8;--ok:#6EDCA2;--ok-wash:#0E3424;--ok-bd:#1E5A3C;--warn:#F0C25A;--warn-dot:#F0C25A;--err:#FF8A8F}' +
     '*{box-sizing:border-box}' +
     '.box{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px 24px 18px;' +
-    'box-shadow:0 6px 18px rgba(15,29,51,.05)}' +
+    'box-shadow:0 6px 18px rgba(11,59,44,.05)}' +
     ':host([flat]) .box{box-shadow:none;border-radius:12px}' +
     ':host([compact]) .box{padding:14px 16px 12px;border-radius:12px;box-shadow:none}' +
     '.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}' +
