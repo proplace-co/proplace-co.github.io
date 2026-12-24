@@ -2195,7 +2195,9 @@ function run(panel,company,fund,leadRec,logged){
 }
 function setAuth(email,fund){
  try{
-  var s={email:(email||"").toLowerCase(),fund_type:fund||"",ts:Date.now()};
+  var s={email:(email||"").toLowerCase(),fund_type:fund||"",ts:Date.now()},a=auth();
+  // 24/12 — la session signée du même e-mail reste : l'effacer redemandait un code
+  if(a&&a.member_session&&(a.email||"").toLowerCase()===s.email)s.member_session=a.member_session;
   var v=encodeURIComponent(btoa(JSON.stringify(s)));
   document.cookie="proplace_auth="+v+"; domain=.proplace.co; path=/; max-age="+(60*60*24*365)+"; secure; samesite=lax";
  }catch(e){}
