@@ -349,10 +349,23 @@ var D={
  en:{home:"Home",login:"Log in",news:"News",veilleNav:"Proplace LIVE",direct:"Proplace LIVE",marches:"Sector watch",marchesFooter:"Live by sector",dealflow:"My deal flow",analysis:"Analysis",research:"Research",mindmaps:"Mindmaps",dashboard:"Open dashboard",acct:"Connected",mSettings:"Settings",mPipeline:"My deal flow",mDashboard:"Dashboard",logout:"Log out",tagline:"Your next investment.",insights:"Explore",account:"Account",legal:"Legal",terms:"Terms",privacy:"Privacy",bottom:"© 2026 Proplace",memoAskTitle:"Want a detailed, personalized memo on this company?",memoAskBtn:"⚡ Request a detailed, personalized memo",memoCtaP:"Get a strategy call, or follow our deal flow.",memoCtaCall:"Schedule a strategy call",memoCtaFlow:"Subscribe to deal flow",memoCtaSub:"Daily M&A deals & fundraises we assess, by sector.",ops:"Deals",allOps:"🌍 All deals",fundr:"Fundraisings",bySector:"🗂 By sector",dayAnalysis:"📰 Today's full deal analysis",subscribe:"📬 Subscribe",analysisOfDay:"Analysis of the day",seeAllOps:"→ See all of today's deals, sorted by sector",backAllNews:"← All news",backAllSectors:"← All sectors",allOpsArrow:"All deals →",allLbl:"All",mnaLbl:"Mergers & acquisitions",fundraisingsLbl:"Fundraisings"},
  fr:{home:"Accueil",login:"Se connecter",news:"Actualités",veilleNav:"Proplace LIVE",direct:"Proplace LIVE",directFooter:"En direct",marches:"Veille sectorielle",marchesFooter:"En direct par secteur",dealflow:"Mon deal flow",analysis:"Analyses",research:"La recherche",mindmaps:"Mindmaps",dashboard:"Ouvrir le dashboard",acct:"Connecté",mSettings:"Paramètres",mPipeline:"Mon deal flow",mDashboard:"Tableau de bord",logout:"Se déconnecter",tagline:"Votre prochain investissement.",insights:"Explorer",account:"Compte",legal:"Légal",terms:"Conditions",privacy:"Confidentialité",bottom:"© 2026 Proplace",memoAskTitle:"Vous voulez un mémo détaillé et personnalisé sur cette société ?",memoAskBtn:"⚡ Demander un mémo détaillé et personnalisé",memoCtaP:"Prenez un appel stratégique, ou suivez notre deal flow.",memoCtaCall:"Prendre un RDV stratégique",memoCtaFlow:"S'abonner au deal flow",memoCtaSub:"Actualité M&A & levées de fonds quotidiennes, selon votre secteur.",ops:"Opérations",allOps:"🌍 Toutes les opérations",fundr:"Levées",bySector:"🗂 Par secteur",dayAnalysis:"📰 L'analyse de toutes les opérations du jour",subscribe:"📬 S'abonner",analysisOfDay:"Analyse du jour",seeAllOps:"→ Voir toutes les opérations du jour, classées par secteur",backAllNews:"← Toutes les actualités",backAllSectors:"← Tous les secteurs",allOpsArrow:"Toutes les opérations →",allLbl:"Tout",mnaLbl:"Fusions & acquisitions",fundraisingsLbl:"Levées de fonds"}
 };
-function getLang(){if(/^[/]en(?:[/]|$)/.test(location.pathname))return "en";
-if(/^[/]fr(?:[/]|$)/.test(location.pathname))return "fr";
-try{var v=localStorage.getItem("proplace_lang");if(v==="en"||v==="fr")return v;}catch(e){}
-return "en";}
+/* 24/12/2026 (Alexandre) — UN LIEN FRANÇAIS S'OUVRE EN FRANÇAIS. /actualites, /research et
+   /veille sont françaises à leur adresse (l'anglais vit sous /en/) : quand le visiteur arrive
+   du dehors (Google, LinkedIn, e-mail, adresse tapée), l'adresse décide, comme elle décide déjà
+   pour /en/. La langue enregistrée ne compte que s'il vient d'une autre page du site : elle est
+   écrite à chaque affichage, elle ne prouve pas un choix. `?lang=en|fr` l'emporte (même règle
+   que le site React) : le bouton EN|FR l'écrit sur une page bilingue à une seule adresse. */
+function inside(){try{return new URL(document.referrer).origin===location.origin;}catch(e){return false;}}
+function getLang(){var p=location.pathname,v=null,m;
+if(/^[/]en(?:[/]|$)/.test(p))return "en";
+if(/^[/]fr(?:[/]|$)/.test(p))return "fr";
+try{v=localStorage.getItem("proplace_lang");}catch(e){}
+if(v!=="en"&&v!=="fr")v=null;
+if(!/^[/](?:actualites|research|veille)(?:[/]|$)/.test(p))return v||"en";
+m=/[?&]lang=(en|fr)(?=&|$)/.exec(location.search);if(m)return m[1];
+return inside()&&v||"fr";}
+/* Tout de suite, sans attendre init() : les scripts du corps lisent cette clé avant lui. */
+try{localStorage.setItem("proplace_lang",getLang());}catch(e){}
 /* 28/10 (Antoine) — le fonds ne s'affiche que si la session signée vit encore
    (ppin1~email~fonds~drapeaux~exp~signature, 48 h) : un cookie d'un an faisait dire
    « sforbt » au menu alors que relancer un mémo exigeait de se reconnecter. */
@@ -485,6 +498,10 @@ try{localStorage.setItem("proplace_lang",l);}catch(e){}
 var here=(location.origin+location.pathname).replace(/\/+$/,"");
 var alt=altUrl(l);
 if(alt&&alt!==here){location.href=alt;return;}
+/* page bilingue à une seule adresse : le choix s'écrit dans l'adresse, il tient au rechargement
+   et le lien copié s'ouvre dans la même langue. */
+try{if(/^[/](?:actualites|research|veille)(?:[/]|$)/.test(location.pathname)){var q=new URLSearchParams(location.search);
+q.set("lang",l);history.replaceState(history.state,"",location.pathname+"?"+q+location.hash);}}catch(e){}
 apply(l);}
 function init(){var _pl=getLang();
 /* Respecte la préférence de langue DÈS LE CHARGEMENT : si CETTE page a une version dans la
@@ -493,13 +510,17 @@ function init(){var _pl=getLang();
    26/07 (« je suis en EN et je vois l'article en français »). Les pages bilingues à span
    (sans alternate distinct) ne redirigent pas : altUrl renvoie "" → apply() bascule les spans. */
 try{var _alt=altUrl(_pl);var _here=(location.origin+location.pathname).replace(/\/+$/,"");
-if(_alt&&_alt!==_here){location.replace(_alt);return;}}catch(e){}
+if(_alt&&_alt!==_here){location.replace(_alt+"/"+location.search+location.hash);return;}}catch(e){}
 apply(_pl);
 if(!window.__ppAcctDoc){window.__ppAcctDoc=1;
 document.addEventListener("click",closeAcct);
 document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.keyCode===27)closeAcct();});
 window.addEventListener("resize",closeAcct);
-window.addEventListener("scroll",onScrollAcct,true);}
+window.addEventListener("scroll",onScrollAcct,true);
+/* « Version française » / « English version » dans le corps : un choix, comme le bouton EN|FR.
+   Sans ça, la page française lisait la langue anglaise enregistrée et renvoyait à l'anglais. */
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest('a[hreflang="fr"],a[hreflang="en"]'):null;
+if(a)try{localStorage.setItem("proplace_lang",a.getAttribute("hreflang"));}catch(x){}},true);}
 Array.prototype.forEach.call(document.querySelectorAll(".pph-lang button"),function(b){b.addEventListener("click",function(){go(b.getAttribute("data-lang"));});});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();</script><main class="wrap"><nav class="bcrumb" aria-label="Fil d'Ariane"><a href="https://proplace.co/">Accueil</a><span class="sep">›</span><a href="https://proplace.co/actualites/">Actualités</a><span class="sep">›</span><a href="https://proplace.co/actualites/live/">LIVE</a><span class="sep">›</span><span class="cur">Proximity Capital</span></nav><article class="op-page"><p class="op-kicker">Levée de fonds · WealthTech &amp; Gestion d&#x27;actifs</p><h1>Proximity Capital lève 40 M€</h1><p class="lead op-lead">Proximity Capital (Fonds de capital-risque) a levé 40 M€ (statut non précisé par la source), selon les sources relevées par Proplace le 16 décembre 2026.</p><dl class="op-faits"><dt>Relevée le</dt><dd>16 décembre 2026</dd><dt>Société</dt><dd>Proximity Capital (Fonds de capital-risque)</dd><dt>Montant</dt><dd>40 M€</dd><dt>Type</dt><dd>Levée de fonds</dd><dt>Statut</dt><dd>Non précisé</dd><dt>Secteur</dt><dd>WealthTech &amp; Gestion d&#x27;actifs</dd></dl><h2>Sources</h2><ul class="op-sources"><li><a href="https://www.eu-startups.com/2026/12/italys-proximity-capital-secures-e40-million-to-back-b2b-software-startups-built-to-withstand-ai-disruption/" rel="nofollow noopener" target="_blank">Italy&#x27;s Proximity Capital secures €40 million to back B2B ...</a> <span class="op-hote">eu-startups.com</span></li></ul><h2>À lire aussi</h2><ul class="op-liens"><li><a href="https://proplace.co/actualites/fusions-acquisitions-et-levees-de-fonds-france-2026-12-16/">L&#x27;édition du 16 décembre 2026</a></li><li><a href="https://proplace.co/actualites/operations/secteur/wealthtech-and-asset-management/">Le secteur WealthTech &amp; Gestion d&#x27;actifs en direct</a></li></ul><p class="op-note op-ia">Fiche établie automatiquement par Proplace à partir des sources citées ; les faits et les chiffres sont ceux des sources.</p><p class="op-note op-licence">Texte sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" rel="license noopener" target="_blank">CC BY 4.0</a> : reprise libre, en citant « Proplace LIVE, proplace.co/actualites/live/proximity-capital-xmxfkg/, CC BY 4.0 ». Logos, marques et citations des sources exclus.</p><p class="op-note op-dates">Publiée le 18 décembre 2026, mise à jour le 24 décembre 2026.</p></article></main><footer class="ppf"><div class="ppf-in"><div class="ppf-brand"><a href="https://proplace.co/" aria-label="Proplace"><img src="/logo.png" alt="Proplace"></a><p data-i18n="tagline">Your next investment.</p></div><nav class="ppf-nav"><a href="/actualites/" data-i18n="direct">Proplace LIVE</a><a href="/actualites/operations/secteurs/" data-i18n="marches">Veille sectorielle</a><a class="ppf-api" href="https://proplace.co/api/" target="_blank" rel="noopener">API</a><a href="/ai-data/">AI Data</a><a href="/data-partners/">Data partners</a></nav><div class="ppf-acct" id="ppf-auth"><a href="https://proplace.co/#login" data-i18n="login">Log in</a></div><span class="ppf-copy">© 2026 Proplace</span></div></footer><script>(function(){
@@ -537,10 +558,23 @@ var D={
  en:{home:"Home",login:"Log in",news:"News",veilleNav:"Proplace LIVE",direct:"Proplace LIVE",marches:"Sector watch",marchesFooter:"Live by sector",dealflow:"My deal flow",analysis:"Analysis",research:"Research",mindmaps:"Mindmaps",dashboard:"Open dashboard",acct:"Connected",mSettings:"Settings",mPipeline:"My deal flow",mDashboard:"Dashboard",logout:"Log out",tagline:"Your next investment.",insights:"Explore",account:"Account",legal:"Legal",terms:"Terms",privacy:"Privacy",bottom:"© 2026 Proplace",memoAskTitle:"Want a detailed, personalized memo on this company?",memoAskBtn:"⚡ Request a detailed, personalized memo",memoCtaP:"Get a strategy call, or follow our deal flow.",memoCtaCall:"Schedule a strategy call",memoCtaFlow:"Subscribe to deal flow",memoCtaSub:"Daily M&A deals & fundraises we assess, by sector.",ops:"Deals",allOps:"🌍 All deals",fundr:"Fundraisings",bySector:"🗂 By sector",dayAnalysis:"📰 Today's full deal analysis",subscribe:"📬 Subscribe",analysisOfDay:"Analysis of the day",seeAllOps:"→ See all of today's deals, sorted by sector",backAllNews:"← All news",backAllSectors:"← All sectors",allOpsArrow:"All deals →",allLbl:"All",mnaLbl:"Mergers & acquisitions",fundraisingsLbl:"Fundraisings"},
  fr:{home:"Accueil",login:"Se connecter",news:"Actualités",veilleNav:"Proplace LIVE",direct:"Proplace LIVE",directFooter:"En direct",marches:"Veille sectorielle",marchesFooter:"En direct par secteur",dealflow:"Mon deal flow",analysis:"Analyses",research:"La recherche",mindmaps:"Mindmaps",dashboard:"Ouvrir le dashboard",acct:"Connecté",mSettings:"Paramètres",mPipeline:"Mon deal flow",mDashboard:"Tableau de bord",logout:"Se déconnecter",tagline:"Votre prochain investissement.",insights:"Explorer",account:"Compte",legal:"Légal",terms:"Conditions",privacy:"Confidentialité",bottom:"© 2026 Proplace",memoAskTitle:"Vous voulez un mémo détaillé et personnalisé sur cette société ?",memoAskBtn:"⚡ Demander un mémo détaillé et personnalisé",memoCtaP:"Prenez un appel stratégique, ou suivez notre deal flow.",memoCtaCall:"Prendre un RDV stratégique",memoCtaFlow:"S'abonner au deal flow",memoCtaSub:"Actualité M&A & levées de fonds quotidiennes, selon votre secteur.",ops:"Opérations",allOps:"🌍 Toutes les opérations",fundr:"Levées",bySector:"🗂 Par secteur",dayAnalysis:"📰 L'analyse de toutes les opérations du jour",subscribe:"📬 S'abonner",analysisOfDay:"Analyse du jour",seeAllOps:"→ Voir toutes les opérations du jour, classées par secteur",backAllNews:"← Toutes les actualités",backAllSectors:"← Tous les secteurs",allOpsArrow:"Toutes les opérations →",allLbl:"Tout",mnaLbl:"Fusions & acquisitions",fundraisingsLbl:"Levées de fonds"}
 };
-function getLang(){if(/^[/]en(?:[/]|$)/.test(location.pathname))return "en";
-if(/^[/]fr(?:[/]|$)/.test(location.pathname))return "fr";
-try{var v=localStorage.getItem("proplace_lang");if(v==="en"||v==="fr")return v;}catch(e){}
-return "en";}
+/* 24/12/2026 (Alexandre) — UN LIEN FRANÇAIS S'OUVRE EN FRANÇAIS. /actualites, /research et
+   /veille sont françaises à leur adresse (l'anglais vit sous /en/) : quand le visiteur arrive
+   du dehors (Google, LinkedIn, e-mail, adresse tapée), l'adresse décide, comme elle décide déjà
+   pour /en/. La langue enregistrée ne compte que s'il vient d'une autre page du site : elle est
+   écrite à chaque affichage, elle ne prouve pas un choix. `?lang=en|fr` l'emporte (même règle
+   que le site React) : le bouton EN|FR l'écrit sur une page bilingue à une seule adresse. */
+function inside(){try{return new URL(document.referrer).origin===location.origin;}catch(e){return false;}}
+function getLang(){var p=location.pathname,v=null,m;
+if(/^[/]en(?:[/]|$)/.test(p))return "en";
+if(/^[/]fr(?:[/]|$)/.test(p))return "fr";
+try{v=localStorage.getItem("proplace_lang");}catch(e){}
+if(v!=="en"&&v!=="fr")v=null;
+if(!/^[/](?:actualites|research|veille)(?:[/]|$)/.test(p))return v||"en";
+m=/[?&]lang=(en|fr)(?=&|$)/.exec(location.search);if(m)return m[1];
+return inside()&&v||"fr";}
+/* Tout de suite, sans attendre init() : les scripts du corps lisent cette clé avant lui. */
+try{localStorage.setItem("proplace_lang",getLang());}catch(e){}
 /* 28/10 (Antoine) — le fonds ne s'affiche que si la session signée vit encore
    (ppin1~email~fonds~drapeaux~exp~signature, 48 h) : un cookie d'un an faisait dire
    « sforbt » au menu alors que relancer un mémo exigeait de se reconnecter. */
@@ -673,6 +707,10 @@ try{localStorage.setItem("proplace_lang",l);}catch(e){}
 var here=(location.origin+location.pathname).replace(/\/+$/,"");
 var alt=altUrl(l);
 if(alt&&alt!==here){location.href=alt;return;}
+/* page bilingue à une seule adresse : le choix s'écrit dans l'adresse, il tient au rechargement
+   et le lien copié s'ouvre dans la même langue. */
+try{if(/^[/](?:actualites|research|veille)(?:[/]|$)/.test(location.pathname)){var q=new URLSearchParams(location.search);
+q.set("lang",l);history.replaceState(history.state,"",location.pathname+"?"+q+location.hash);}}catch(e){}
 apply(l);}
 function init(){var _pl=getLang();
 /* Respecte la préférence de langue DÈS LE CHARGEMENT : si CETTE page a une version dans la
@@ -681,13 +719,17 @@ function init(){var _pl=getLang();
    26/07 (« je suis en EN et je vois l'article en français »). Les pages bilingues à span
    (sans alternate distinct) ne redirigent pas : altUrl renvoie "" → apply() bascule les spans. */
 try{var _alt=altUrl(_pl);var _here=(location.origin+location.pathname).replace(/\/+$/,"");
-if(_alt&&_alt!==_here){location.replace(_alt);return;}}catch(e){}
+if(_alt&&_alt!==_here){location.replace(_alt+"/"+location.search+location.hash);return;}}catch(e){}
 apply(_pl);
 if(!window.__ppAcctDoc){window.__ppAcctDoc=1;
 document.addEventListener("click",closeAcct);
 document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.keyCode===27)closeAcct();});
 window.addEventListener("resize",closeAcct);
-window.addEventListener("scroll",onScrollAcct,true);}
+window.addEventListener("scroll",onScrollAcct,true);
+/* « Version française » / « English version » dans le corps : un choix, comme le bouton EN|FR.
+   Sans ça, la page française lisait la langue anglaise enregistrée et renvoyait à l'anglais. */
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest('a[hreflang="fr"],a[hreflang="en"]'):null;
+if(a)try{localStorage.setItem("proplace_lang",a.getAttribute("hreflang"));}catch(x){}},true);}
 Array.prototype.forEach.call(document.querySelectorAll(".pph-lang button"),function(b){b.addEventListener("click",function(){go(b.getAttribute("data-lang"));});});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();</script></body></html>

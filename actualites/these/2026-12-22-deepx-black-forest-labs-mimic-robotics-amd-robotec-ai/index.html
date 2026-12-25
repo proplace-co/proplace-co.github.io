@@ -350,10 +350,23 @@ var D={
  en:{home:"Home",login:"Log in",news:"News",veilleNav:"Proplace LIVE",direct:"Proplace LIVE",marches:"Sector watch",marchesFooter:"Live by sector",dealflow:"My deal flow",analysis:"Analysis",research:"Research",mindmaps:"Mindmaps",dashboard:"Open dashboard",acct:"Connected",mSettings:"Settings",mPipeline:"My deal flow",mDashboard:"Dashboard",logout:"Log out",tagline:"Your next investment.",insights:"Explore",account:"Account",legal:"Legal",terms:"Terms",privacy:"Privacy",bottom:"© 2026 Proplace",memoAskTitle:"Want a detailed, personalized memo on this company?",memoAskBtn:"⚡ Request a detailed, personalized memo",memoCtaP:"Get a strategy call, or follow our deal flow.",memoCtaCall:"Schedule a strategy call",memoCtaFlow:"Subscribe to deal flow",memoCtaSub:"Daily M&A deals & fundraises we assess, by sector.",ops:"Deals",allOps:"🌍 All deals",fundr:"Fundraisings",bySector:"🗂 By sector",dayAnalysis:"📰 Today's full deal analysis",subscribe:"📬 Subscribe",analysisOfDay:"Analysis of the day",seeAllOps:"→ See all of today's deals, sorted by sector",backAllNews:"← All news",backAllSectors:"← All sectors",allOpsArrow:"All deals →",allLbl:"All",mnaLbl:"Mergers & acquisitions",fundraisingsLbl:"Fundraisings"},
  fr:{home:"Accueil",login:"Se connecter",news:"Actualités",veilleNav:"Proplace LIVE",direct:"Proplace LIVE",directFooter:"En direct",marches:"Veille sectorielle",marchesFooter:"En direct par secteur",dealflow:"Mon deal flow",analysis:"Analyses",research:"La recherche",mindmaps:"Mindmaps",dashboard:"Ouvrir le dashboard",acct:"Connecté",mSettings:"Paramètres",mPipeline:"Mon deal flow",mDashboard:"Tableau de bord",logout:"Se déconnecter",tagline:"Votre prochain investissement.",insights:"Explorer",account:"Compte",legal:"Légal",terms:"Conditions",privacy:"Confidentialité",bottom:"© 2026 Proplace",memoAskTitle:"Vous voulez un mémo détaillé et personnalisé sur cette société ?",memoAskBtn:"⚡ Demander un mémo détaillé et personnalisé",memoCtaP:"Prenez un appel stratégique, ou suivez notre deal flow.",memoCtaCall:"Prendre un RDV stratégique",memoCtaFlow:"S'abonner au deal flow",memoCtaSub:"Actualité M&A & levées de fonds quotidiennes, selon votre secteur.",ops:"Opérations",allOps:"🌍 Toutes les opérations",fundr:"Levées",bySector:"🗂 Par secteur",dayAnalysis:"📰 L'analyse de toutes les opérations du jour",subscribe:"📬 S'abonner",analysisOfDay:"Analyse du jour",seeAllOps:"→ Voir toutes les opérations du jour, classées par secteur",backAllNews:"← Toutes les actualités",backAllSectors:"← Tous les secteurs",allOpsArrow:"Toutes les opérations →",allLbl:"Tout",mnaLbl:"Fusions & acquisitions",fundraisingsLbl:"Levées de fonds"}
 };
-function getLang(){if(/^[/]en(?:[/]|$)/.test(location.pathname))return "en";
-if(/^[/]fr(?:[/]|$)/.test(location.pathname))return "fr";
-try{var v=localStorage.getItem("proplace_lang");if(v==="en"||v==="fr")return v;}catch(e){}
-return "en";}
+/* 24/12/2026 (Alexandre) — UN LIEN FRANÇAIS S'OUVRE EN FRANÇAIS. /actualites, /research et
+   /veille sont françaises à leur adresse (l'anglais vit sous /en/) : quand le visiteur arrive
+   du dehors (Google, LinkedIn, e-mail, adresse tapée), l'adresse décide, comme elle décide déjà
+   pour /en/. La langue enregistrée ne compte que s'il vient d'une autre page du site : elle est
+   écrite à chaque affichage, elle ne prouve pas un choix. `?lang=en|fr` l'emporte (même règle
+   que le site React) : le bouton EN|FR l'écrit sur une page bilingue à une seule adresse. */
+function inside(){try{return new URL(document.referrer).origin===location.origin;}catch(e){return false;}}
+function getLang(){var p=location.pathname,v=null,m;
+if(/^[/]en(?:[/]|$)/.test(p))return "en";
+if(/^[/]fr(?:[/]|$)/.test(p))return "fr";
+try{v=localStorage.getItem("proplace_lang");}catch(e){}
+if(v!=="en"&&v!=="fr")v=null;
+if(!/^[/](?:actualites|research|veille)(?:[/]|$)/.test(p))return v||"en";
+m=/[?&]lang=(en|fr)(?=&|$)/.exec(location.search);if(m)return m[1];
+return inside()&&v||"fr";}
+/* Tout de suite, sans attendre init() : les scripts du corps lisent cette clé avant lui. */
+try{localStorage.setItem("proplace_lang",getLang());}catch(e){}
 /* 28/10 (Antoine) — le fonds ne s'affiche que si la session signée vit encore
    (ppin1~email~fonds~drapeaux~exp~signature, 48 h) : un cookie d'un an faisait dire
    « sforbt » au menu alors que relancer un mémo exigeait de se reconnecter. */
@@ -486,6 +499,10 @@ try{localStorage.setItem("proplace_lang",l);}catch(e){}
 var here=(location.origin+location.pathname).replace(/\/+$/,"");
 var alt=altUrl(l);
 if(alt&&alt!==here){location.href=alt;return;}
+/* page bilingue à une seule adresse : le choix s'écrit dans l'adresse, il tient au rechargement
+   et le lien copié s'ouvre dans la même langue. */
+try{if(/^[/](?:actualites|research|veille)(?:[/]|$)/.test(location.pathname)){var q=new URLSearchParams(location.search);
+q.set("lang",l);history.replaceState(history.state,"",location.pathname+"?"+q+location.hash);}}catch(e){}
 apply(l);}
 function init(){var _pl=getLang();
 /* Respecte la préférence de langue DÈS LE CHARGEMENT : si CETTE page a une version dans la
@@ -494,13 +511,17 @@ function init(){var _pl=getLang();
    26/07 (« je suis en EN et je vois l'article en français »). Les pages bilingues à span
    (sans alternate distinct) ne redirigent pas : altUrl renvoie "" → apply() bascule les spans. */
 try{var _alt=altUrl(_pl);var _here=(location.origin+location.pathname).replace(/\/+$/,"");
-if(_alt&&_alt!==_here){location.replace(_alt);return;}}catch(e){}
+if(_alt&&_alt!==_here){location.replace(_alt+"/"+location.search+location.hash);return;}}catch(e){}
 apply(_pl);
 if(!window.__ppAcctDoc){window.__ppAcctDoc=1;
 document.addEventListener("click",closeAcct);
 document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.keyCode===27)closeAcct();});
 window.addEventListener("resize",closeAcct);
-window.addEventListener("scroll",onScrollAcct,true);}
+window.addEventListener("scroll",onScrollAcct,true);
+/* « Version française » / « English version » dans le corps : un choix, comme le bouton EN|FR.
+   Sans ça, la page française lisait la langue anglaise enregistrée et renvoyait à l'anglais. */
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest('a[hreflang="fr"],a[hreflang="en"]'):null;
+if(a)try{localStorage.setItem("proplace_lang",a.getAttribute("hreflang"));}catch(x){}},true);}
 Array.prototype.forEach.call(document.querySelectorAll(".pph-lang button"),function(b){b.addEventListener("click",function(){go(b.getAttribute("data-lang"));});});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();</script><main class="wrap tm-wrap"><nav class="bcrumb" aria-label="Fil d'Ariane"><a href="https://proplace.co/" data-i18n="home">Accueil</a><span class="sep">›</span><a href="/actualites/" data-i18n="news">Actualités</a><span class="sep">›</span><a href="/actualites/these/">Brief thématique du jour</a><span class="sep">›</span><span class="cur">22 décembre 2026</span></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://proplace.co/"}, {"@type": "ListItem", "position": 2, "name": "Actualités", "item": "https://proplace.co/actualites/"}, {"@type": "ListItem", "position": 3, "name": "Brief thématique du jour", "item": "https://proplace.co/actualites/these/"}, {"@type": "ListItem", "position": 4, "name": "22 décembre 2026"}]}</script><article class="pl-doc pl-these"><p class="pl-sur">BRIEF THÉMATIQUE DU JOUR · MARDI 22 DÉCEMBRE</p><h1>Les fabricants de puces et les grandes plateformes achètent en Europe le savoir-faire de terrain de l&#x27;IA physique, que le calcul seul ne leur donne pas.</h1><p class="pl-meta"><time datetime="2026-12-22T14:30:42+01:00">22 décembre 2026</time> · Proplace LIVE · <a href="https://proplace.co/actualites/a-propos/">Qui publie</a></p><p class="pl-chapeau">Proplace a repéré 4 rachats de start-up européennes de robotique ou de conduite autonome en 11 jours. Les acheteurs : deux fabricants de puces, une plateforme de commerce en ligne, un labo d&#x27;IA allemand.</p><p class="pl-titre-liste">Les opérations :</p><ul><li>AMD, groupe américain de puces, a racheté le polonais Robotec.ai, spécialiste de la simulation de robots, sans dévoiler le montant.</li><li>Black Forest Labs, laboratoire allemand des modèles d&#x27;image FLUX, a racheté la zurichoise Mimic Robotics pour un montant à neuf chiffres non dévoilé.</li></ul><p>Robotec.ai combine jumeaux numériques, simulation physique et tests de vrais composants dans un environnement virtuel.</p><p class="pl-tendance"><strong>La tendance : </strong>les fabricants de puces et les grandes plateformes achètent en Europe le savoir-faire de terrain de l&#x27;IA physique, que le calcul seul ne leur donne pas.</p><p class="pl-titre-liste">Deux raisons :</p><ol><li>La simulation de Robotec.ai doit tester des approches techniques avant le choix final du matériel, ce qui suggère qu&#x27;AMD veut être présent quand ce choix se fait.</li><li>Le rachat de Mimic Robotics s&#x27;appuie sur des essais chez Audi avec des pièces souples comme les câbles, ce qui suggère un prix payé pour des gestes déjà éprouvés.</li></ol><p><strong>L&#x27;échelle : </strong>Selon Sifted, les start-up européennes de deeptech (technologies de rupture) ont levé 37,8 Md€ en 2026, 2,5 fois les 15 Md€ de 2025.</p><p><strong>Le coup d&#x27;après : </strong>l&#x27;intégration de DeepX chez Hitachi Construction Machinery, qui deviendra Landcros en avril 2027 et veut ouvrir ces systèmes aux machines d&#x27;autres fabricants.</p><p>« the hard realities of people, government, atoms, bureaucracy » — Bill Gurley, sur X, le 20/12.</p><p>Une question aux directeurs M&amp;A industriels : votre fournisseur de puces vous vendra-t-il bientôt le logiciel qui teste vos robots ?</p><section class="pl-sources" id="sources"><h2>Sources</h2><ol><li><a href="https://francuskie.pl/qualcomm-kupuje-spolke-od-autonomicznej-jazdy/" rel="noopener" target="_blank">francuskie.pl/qualcomm-kupuje-spolke-od-autonomicznej-jazdy/</a></li><li><a href="https://finance.biggo.com/news/JNBaCJ0BrdTHlKtCZuXA" rel="noopener" target="_blank">finance.biggo.com/news/JNBaCJ0BrdTHlKtCZuXA</a></li><li><a href="https://www.startbase.de/news/amd-uebernimmt-polnisches-robotikunternehmen-robotec-ai/" rel="noopener" target="_blank">startbase.de/news/amd-uebernimmt-polnisches-robotikunternehmen-robotec-ai/</a></li><li><a href="https://www.lefilia.fr/article/6620261-black-forest-labs-rachete-la-start-up-zurichoise-mimic-robotics-pour-vendre-des-systemes-robotises-complets" rel="noopener" target="_blank">lefilia.fr/article/6620261-black-forest-labs-rachete-la-start-up-zurichoise-mimic-robotic…</a></li><li><a href="https://sifted.eu/articles/europes-most-active-deeptech-investors-of-2026" rel="noopener" target="_blank">sifted.eu/articles/europes-most-active-deeptech-investors-of-2026</a></li><li><a href="https://www.powerprogress.com/fr/news/hitachi-cm-rachete-la-societe-de-conduite-autonome-deepx/8139739.article" rel="noopener" target="_blank">powerprogress.com/fr/news/hitachi-cm-rachete-la-societe-de-conduite-autonome-deepx/813973…</a></li><li><a href="https://x.com/bgurley/status/2134742306289017228" rel="noopener" target="_blank">x.com/bgurley/status/2134742306289017228</a></li></ol></section><p class="pl-avert">Analyse éditoriale de Proplace, pas un conseil en investissement.</p><p class="pl-licence">Texte sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" rel="license noopener" target="_blank">CC BY 4.0</a> : reprise libre, en citant « Proplace LIVE, proplace.co/actualites/these/2026-12-22-deepx-black-forest-labs-mimic-robotics-amd-robotec-ai/, CC BY 4.0 » avec le lien. Citations des sources, logos et marques exclus. <a href="https://proplace.co/actualites/a-propos/#licence">La licence</a></p><ul class="pl-liens"><li><a href="https://proplace.co/actualites/fusions-acquisitions-et-levees-de-fonds-france-2026-12-22/">L&#x27;édition du 22 décembre 2026 : toutes les opérations du jour</a></li><li><a href="https://proplace.co/actualites/these/">Tous les briefs thématiques</a></li><li><a href="https://proplace.co/en/actualites/these/2026-12-22-deepx-black-forest-labs-mimic-robotics-amd-robotec-ai/" hreflang="en">English version</a></li><li><a href="https://proplace.co/actualites/a-propos/">Qui publie et comment</a></li></ul></article></main><footer class="ppf"><div class="ppf-in"><div class="ppf-brand"><a href="https://proplace.co/" aria-label="Proplace"><img src="/logo.png" alt="Proplace"></a><p data-i18n="tagline">Your next investment.</p></div><nav class="ppf-nav"><a href="/actualites/" data-i18n="direct">Proplace LIVE</a><a href="/actualites/operations/secteurs/" data-i18n="marches">Veille sectorielle</a><a class="ppf-api" href="https://proplace.co/api/" target="_blank" rel="noopener">API</a><a href="/ai-data/">AI Data</a><a href="/data-partners/">Data partners</a></nav><div class="ppf-acct" id="ppf-auth"><a href="https://proplace.co/#login" data-i18n="login">Log in</a></div><span class="ppf-copy">© 2026 Proplace</span></div></footer><script>(function(){
@@ -538,10 +559,23 @@ var D={
  en:{home:"Home",login:"Log in",news:"News",veilleNav:"Proplace LIVE",direct:"Proplace LIVE",marches:"Sector watch",marchesFooter:"Live by sector",dealflow:"My deal flow",analysis:"Analysis",research:"Research",mindmaps:"Mindmaps",dashboard:"Open dashboard",acct:"Connected",mSettings:"Settings",mPipeline:"My deal flow",mDashboard:"Dashboard",logout:"Log out",tagline:"Your next investment.",insights:"Explore",account:"Account",legal:"Legal",terms:"Terms",privacy:"Privacy",bottom:"© 2026 Proplace",memoAskTitle:"Want a detailed, personalized memo on this company?",memoAskBtn:"⚡ Request a detailed, personalized memo",memoCtaP:"Get a strategy call, or follow our deal flow.",memoCtaCall:"Schedule a strategy call",memoCtaFlow:"Subscribe to deal flow",memoCtaSub:"Daily M&A deals & fundraises we assess, by sector.",ops:"Deals",allOps:"🌍 All deals",fundr:"Fundraisings",bySector:"🗂 By sector",dayAnalysis:"📰 Today's full deal analysis",subscribe:"📬 Subscribe",analysisOfDay:"Analysis of the day",seeAllOps:"→ See all of today's deals, sorted by sector",backAllNews:"← All news",backAllSectors:"← All sectors",allOpsArrow:"All deals →",allLbl:"All",mnaLbl:"Mergers & acquisitions",fundraisingsLbl:"Fundraisings"},
  fr:{home:"Accueil",login:"Se connecter",news:"Actualités",veilleNav:"Proplace LIVE",direct:"Proplace LIVE",directFooter:"En direct",marches:"Veille sectorielle",marchesFooter:"En direct par secteur",dealflow:"Mon deal flow",analysis:"Analyses",research:"La recherche",mindmaps:"Mindmaps",dashboard:"Ouvrir le dashboard",acct:"Connecté",mSettings:"Paramètres",mPipeline:"Mon deal flow",mDashboard:"Tableau de bord",logout:"Se déconnecter",tagline:"Votre prochain investissement.",insights:"Explorer",account:"Compte",legal:"Légal",terms:"Conditions",privacy:"Confidentialité",bottom:"© 2026 Proplace",memoAskTitle:"Vous voulez un mémo détaillé et personnalisé sur cette société ?",memoAskBtn:"⚡ Demander un mémo détaillé et personnalisé",memoCtaP:"Prenez un appel stratégique, ou suivez notre deal flow.",memoCtaCall:"Prendre un RDV stratégique",memoCtaFlow:"S'abonner au deal flow",memoCtaSub:"Actualité M&A & levées de fonds quotidiennes, selon votre secteur.",ops:"Opérations",allOps:"🌍 Toutes les opérations",fundr:"Levées",bySector:"🗂 Par secteur",dayAnalysis:"📰 L'analyse de toutes les opérations du jour",subscribe:"📬 S'abonner",analysisOfDay:"Analyse du jour",seeAllOps:"→ Voir toutes les opérations du jour, classées par secteur",backAllNews:"← Toutes les actualités",backAllSectors:"← Tous les secteurs",allOpsArrow:"Toutes les opérations →",allLbl:"Tout",mnaLbl:"Fusions & acquisitions",fundraisingsLbl:"Levées de fonds"}
 };
-function getLang(){if(/^[/]en(?:[/]|$)/.test(location.pathname))return "en";
-if(/^[/]fr(?:[/]|$)/.test(location.pathname))return "fr";
-try{var v=localStorage.getItem("proplace_lang");if(v==="en"||v==="fr")return v;}catch(e){}
-return "en";}
+/* 24/12/2026 (Alexandre) — UN LIEN FRANÇAIS S'OUVRE EN FRANÇAIS. /actualites, /research et
+   /veille sont françaises à leur adresse (l'anglais vit sous /en/) : quand le visiteur arrive
+   du dehors (Google, LinkedIn, e-mail, adresse tapée), l'adresse décide, comme elle décide déjà
+   pour /en/. La langue enregistrée ne compte que s'il vient d'une autre page du site : elle est
+   écrite à chaque affichage, elle ne prouve pas un choix. `?lang=en|fr` l'emporte (même règle
+   que le site React) : le bouton EN|FR l'écrit sur une page bilingue à une seule adresse. */
+function inside(){try{return new URL(document.referrer).origin===location.origin;}catch(e){return false;}}
+function getLang(){var p=location.pathname,v=null,m;
+if(/^[/]en(?:[/]|$)/.test(p))return "en";
+if(/^[/]fr(?:[/]|$)/.test(p))return "fr";
+try{v=localStorage.getItem("proplace_lang");}catch(e){}
+if(v!=="en"&&v!=="fr")v=null;
+if(!/^[/](?:actualites|research|veille)(?:[/]|$)/.test(p))return v||"en";
+m=/[?&]lang=(en|fr)(?=&|$)/.exec(location.search);if(m)return m[1];
+return inside()&&v||"fr";}
+/* Tout de suite, sans attendre init() : les scripts du corps lisent cette clé avant lui. */
+try{localStorage.setItem("proplace_lang",getLang());}catch(e){}
 /* 28/10 (Antoine) — le fonds ne s'affiche que si la session signée vit encore
    (ppin1~email~fonds~drapeaux~exp~signature, 48 h) : un cookie d'un an faisait dire
    « sforbt » au menu alors que relancer un mémo exigeait de se reconnecter. */
@@ -674,6 +708,10 @@ try{localStorage.setItem("proplace_lang",l);}catch(e){}
 var here=(location.origin+location.pathname).replace(/\/+$/,"");
 var alt=altUrl(l);
 if(alt&&alt!==here){location.href=alt;return;}
+/* page bilingue à une seule adresse : le choix s'écrit dans l'adresse, il tient au rechargement
+   et le lien copié s'ouvre dans la même langue. */
+try{if(/^[/](?:actualites|research|veille)(?:[/]|$)/.test(location.pathname)){var q=new URLSearchParams(location.search);
+q.set("lang",l);history.replaceState(history.state,"",location.pathname+"?"+q+location.hash);}}catch(e){}
 apply(l);}
 function init(){var _pl=getLang();
 /* Respecte la préférence de langue DÈS LE CHARGEMENT : si CETTE page a une version dans la
@@ -682,13 +720,17 @@ function init(){var _pl=getLang();
    26/07 (« je suis en EN et je vois l'article en français »). Les pages bilingues à span
    (sans alternate distinct) ne redirigent pas : altUrl renvoie "" → apply() bascule les spans. */
 try{var _alt=altUrl(_pl);var _here=(location.origin+location.pathname).replace(/\/+$/,"");
-if(_alt&&_alt!==_here){location.replace(_alt);return;}}catch(e){}
+if(_alt&&_alt!==_here){location.replace(_alt+"/"+location.search+location.hash);return;}}catch(e){}
 apply(_pl);
 if(!window.__ppAcctDoc){window.__ppAcctDoc=1;
 document.addEventListener("click",closeAcct);
 document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.keyCode===27)closeAcct();});
 window.addEventListener("resize",closeAcct);
-window.addEventListener("scroll",onScrollAcct,true);}
+window.addEventListener("scroll",onScrollAcct,true);
+/* « Version française » / « English version » dans le corps : un choix, comme le bouton EN|FR.
+   Sans ça, la page française lisait la langue anglaise enregistrée et renvoyait à l'anglais. */
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest('a[hreflang="fr"],a[hreflang="en"]'):null;
+if(a)try{localStorage.setItem("proplace_lang",a.getAttribute("hreflang"));}catch(x){}},true);}
 Array.prototype.forEach.call(document.querySelectorAll(".pph-lang button"),function(b){b.addEventListener("click",function(){go(b.getAttribute("data-lang"));});});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();</script></body></html>

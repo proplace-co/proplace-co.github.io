@@ -1521,10 +1521,23 @@ var D={
  en:{home:"Home",login:"Log in",news:"News",direct:"Live",marches:"Sector watch",marchesFooter:"Live by sector",dealflow:"My deal flow",analysis:"Analysis",research:"Research",mindmaps:"Mindmaps",dashboard:"Open dashboard",acct:"Connected",mSettings:"Settings",mPipeline:"My deal flow",mDashboard:"Dashboard",logout:"Log out",tagline:"Your next investment.",insights:"Explore",account:"Account",legal:"Legal",terms:"Terms",privacy:"Privacy",bottom:"© 2026 Proplace",memoAskTitle:"Want a detailed, personalized memo on this company?",memoAskBtn:"⚡ Request a detailed, personalized memo",memoCtaP:"Get a strategy call, or follow our deal flow.",memoCtaCall:"Schedule a strategy call",memoCtaFlow:"Subscribe to deal flow",memoCtaSub:"Daily M&A deals & fundraises we assess, by sector.",ops:"Deals",allOps:"🌍 All deals",fundr:"Fundraisings",bySector:"🗂 By sector",dayAnalysis:"📰 Today's full deal analysis",subscribe:"📬 Subscribe",analysisOfDay:"Analysis of the day",seeAllOps:"→ See all of today's deals, sorted by sector",backAllNews:"← All news",backAllSectors:"← All sectors",allOpsArrow:"All deals →",allLbl:"All",mnaLbl:"Mergers & acquisitions",fundraisingsLbl:"Fundraisings"},
  fr:{home:"Accueil",login:"Se connecter",news:"Actualités",direct:"Live",directFooter:"En direct",marches:"Veille sectorielle",marchesFooter:"En direct par secteur",dealflow:"Mon deal flow",analysis:"Analyses",research:"La recherche",mindmaps:"Mindmaps",dashboard:"Ouvrir le dashboard",acct:"Connecté",mSettings:"Paramètres",mPipeline:"Mon deal flow",mDashboard:"Tableau de bord",logout:"Se déconnecter",tagline:"Votre prochain investissement.",insights:"Explorer",account:"Compte",legal:"Légal",terms:"Conditions",privacy:"Confidentialité",bottom:"© 2026 Proplace",memoAskTitle:"Vous voulez un mémo détaillé et personnalisé sur cette société ?",memoAskBtn:"⚡ Demander un mémo détaillé et personnalisé",memoCtaP:"Prenez un appel stratégique, ou suivez notre deal flow.",memoCtaCall:"Prendre un RDV stratégique",memoCtaFlow:"S'abonner au deal flow",memoCtaSub:"Actualité M&A & levées de fonds quotidiennes, selon votre secteur.",ops:"Opérations",allOps:"🌍 Toutes les opérations",fundr:"Levées",bySector:"🗂 Par secteur",dayAnalysis:"📰 L'analyse de toutes les opérations du jour",subscribe:"📬 S'abonner",analysisOfDay:"Analyse du jour",seeAllOps:"→ Voir toutes les opérations du jour, classées par secteur",backAllNews:"← Toutes les actualités",backAllSectors:"← Tous les secteurs",allOpsArrow:"Toutes les opérations →",allLbl:"Tout",mnaLbl:"Fusions & acquisitions",fundraisingsLbl:"Levées de fonds"}
 };
-function getLang(){if(/^[/]en(?:[/]|$)/.test(location.pathname))return "en";
-if(/^[/]fr(?:[/]|$)/.test(location.pathname))return "fr";
-try{var v=localStorage.getItem("proplace_lang");if(v==="en"||v==="fr")return v;}catch(e){}
-return "en";}
+/* 24/12/2026 (Alexandre) — UN LIEN FRANÇAIS S'OUVRE EN FRANÇAIS. /actualites, /research et
+   /veille sont françaises à leur adresse (l'anglais vit sous /en/) : quand le visiteur arrive
+   du dehors (Google, LinkedIn, e-mail, adresse tapée), l'adresse décide, comme elle décide déjà
+   pour /en/. La langue enregistrée ne compte que s'il vient d'une autre page du site : elle est
+   écrite à chaque affichage, elle ne prouve pas un choix. `?lang=en|fr` l'emporte (même règle
+   que le site React) : le bouton EN|FR l'écrit sur une page bilingue à une seule adresse. */
+function inside(){try{return new URL(document.referrer).origin===location.origin;}catch(e){return false;}}
+function getLang(){var p=location.pathname,v=null,m;
+if(/^[/]en(?:[/]|$)/.test(p))return "en";
+if(/^[/]fr(?:[/]|$)/.test(p))return "fr";
+try{v=localStorage.getItem("proplace_lang");}catch(e){}
+if(v!=="en"&&v!=="fr")v=null;
+if(!/^[/](?:actualites|research|veille)(?:[/]|$)/.test(p))return v||"en";
+m=/[?&]lang=(en|fr)(?=&|$)/.exec(location.search);if(m)return m[1];
+return inside()&&v||"fr";}
+/* Tout de suite, sans attendre init() : les scripts du corps lisent cette clé avant lui. */
+try{localStorage.setItem("proplace_lang",getLang());}catch(e){}
 function auth(lang){var t=D[lang];var c;try{c=document.cookie.split("; ").filter(function(r){return r.indexOf("proplace_auth=")===0;})[0];}catch(e){}
 var s=null;if(c){try{s=JSON.parse(atob(decodeURIComponent(c.split("=")[1])));}catch(e){}}
 if(s&&s.fund_type){
@@ -1652,6 +1665,10 @@ try{localStorage.setItem("proplace_lang",l);}catch(e){}
 var here=(location.origin+location.pathname).replace(/\/+$/,"");
 var alt=altUrl(l);
 if(alt&&alt!==here){location.href=alt;return;}
+/* page bilingue à une seule adresse : le choix s'écrit dans l'adresse, il tient au rechargement
+   et le lien copié s'ouvre dans la même langue. */
+try{if(/^[/](?:actualites|research|veille)(?:[/]|$)/.test(location.pathname)){var q=new URLSearchParams(location.search);
+q.set("lang",l);history.replaceState(history.state,"",location.pathname+"?"+q+location.hash);}}catch(e){}
 apply(l);}
 function init(){var _pl=getLang();
 /* Respecte la préférence de langue DÈS LE CHARGEMENT : si CETTE page a une version dans la
@@ -1660,13 +1677,17 @@ function init(){var _pl=getLang();
    26/07 (« je suis en EN et je vois l'article en français »). Les pages bilingues à span
    (sans alternate distinct) ne redirigent pas : altUrl renvoie "" → apply() bascule les spans. */
 try{var _alt=altUrl(_pl);var _here=(location.origin+location.pathname).replace(/\/+$/,"");
-if(_alt&&_alt!==_here){location.replace(_alt);return;}}catch(e){}
+if(_alt&&_alt!==_here){location.replace(_alt+"/"+location.search+location.hash);return;}}catch(e){}
 apply(_pl);
 if(!window.__ppAcctDoc){window.__ppAcctDoc=1;
 document.addEventListener("click",closeAcct);
 document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.keyCode===27)closeAcct();});
 window.addEventListener("resize",closeAcct);
-window.addEventListener("scroll",onScrollAcct,true);}
+window.addEventListener("scroll",onScrollAcct,true);
+/* « Version française » / « English version » dans le corps : un choix, comme le bouton EN|FR.
+   Sans ça, la page française lisait la langue anglaise enregistrée et renvoyait à l'anglais. */
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest('a[hreflang="fr"],a[hreflang="en"]'):null;
+if(a)try{localStorage.setItem("proplace_lang",a.getAttribute("hreflang"));}catch(x){}},true);}
 Array.prototype.forEach.call(document.querySelectorAll(".pph-lang button"),function(b){b.addEventListener("click",function(){go(b.getAttribute("data-lang"));});});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();</script><main class="wrap tm-wrap"><nav class="ppcrumb" aria-label="Fil d&#39;Ariane"><a href="https://proplace.co/" data-i18n="home">Home</a><span class="sep">›</span><a href="/actualites/" data-i18n="news">News</a><span class="sep">›</span><span class="cur">October 14, 2026</span><span class="sp"></span></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://proplace.co/"}, {"@type": "ListItem", "position": 2, "name": "News", "item": "https://proplace.co/actualites/"}, {"@type": "ListItem", "position": 3, "name": "October 14, 2026"}]}</script><article class="ppart"><h1>Analysis of M&amp;A and Fundraising Deals on October 14, 2026</h1><p class="lead">AI agents for SMEs, reputation infrastructure for the autonomous economy, sports rights, and screens for dyslexics: the day outlines an economy where attention, transaction, and accessibility become assets in their own right.</p><p class="pubdate"><time datetime="2026-10-14">October 14, 2026</time> · Proplace</p><details class="ihm-fold"><summary>🌡️ Sectors on the move <em>— hover a sector to see its deals, click to open it</em></summary><div class="ihm-wrap"><div class="ihm" id="ihm"><a class="ihm-t" href="/actualites/operations/secteur/autres/" data-hm="{&quot;v&quot;: &quot;Autres&quot;, &quot;n&quot;: 33, &quot;items&quot;: [{&quot;nm&quot;: &quot;Accès aux immeubles : Verisure entre sur le marché de l&#x27; ...&quot;, &quot;a&quot;: 0.0}, {&quot;nm&quot;: &quot;Le fil info&quot;, &quot;a&quot;: 0.0}, {&quot;nm&quot;: &quot;Minerva Humanoids sort de l&#x27;ombre après une levée de ...&quot;, &quot;a&quot;: 9200000.0}, {&quot;nm&quot;: &quot;Levée de fonds en entreprise : comment ça marche ?&quot;, &quot;a&quot;: 0.0}, {&quot;nm&quot;: &quot;Koddex lève 3 millions d&#x27;euros pour unifier l&#x27;ingénierie ...&quot;, &quot;a&quot;: 3000000.0}, {&quot;nm&quot;: &quot;Netflix Secures Exclusive Rights in Spain and Andorra to ...&quot;, &quot;a&quot;: 0.0}, {&quot;nm&quot;: &quot;Netflix secures rights to air 2030 World Cup in Spain, Andorra&quot;, &quot;a&quot;: 0.0}, {&quot;nm&quot;: &quot;Ardian, Oak Holdings could buyout minority shareholders ...&quot;, &quot;a&quot;: 0.0}]}" style="left:0.00%;top:0.00%;width:68.75%;height:100.00%;background:rgb(38,158,92);color:#fff"><span class="ihm-n">Autres</span><span class="ihm-c">33 ops</span></a><a class="ihm-t" href="/actualites/operations/secteur/horizontal-and-productivity-saas/" data-hm="{&quot;v&quot;: &quot;Horizontal &amp; Productivity SaaS&quot;, &quot;n&quot;: 5, &quot;items&quot;: [{&quot;nm&quot;: &quot;Dapta lands $6M seed to bring AI sales agents to SMBs&quot;, &quot;a&quot;: 5520000.0}, {&quot;nm&quot;: &quot;Lili for Life lève 1,1 M€ pour accélérer la commercialisation de&quot;, &quot;a&quot;: 1100000.0}, {&quot;nm&quot;: &quot;Fonds de retournement&quot;, &quot;a&quot;: 0.0}, {&quot;nm&quot;: &quot;Talent Acquisition &amp; Sales Enablement H/F Paris&quot;, &quot;a&quot;: 0.0}, {&quot;nm&quot;: &quot;Conseil en fusions-acquisitions en France&quot;, &quot;a&quot;: 0.0}]}" style="left:68.75%;top:0.00%;width:31.25%;height:33.33%;background:rgb(238,132,36);color:#fff"><span class="ihm-n">Horizontal &amp; Productivity SaaS</span><span class="ihm-c">5 ops</span></a><a class="ihm-t" href="/actualites/operations/secteur/industrial-tech-and-manufacturing/" data-hm="{&quot;v&quot;: &quot;Industrial Tech &amp; Manufacturing&quot;, &quot;n&quot;: 3, &quot;items&quot;: [{&quot;nm&quot;: &quot;KQC va entrer en bourse via une fusion SPAC valorisée à ...&quot;, &quot;a&quot;: 0.0}, {&quot;nm&quot;: &quot;Singapore group buys Batavus and Koga out of Accell ...&quot;, &quot;a&quot;: 0.0}, {&quot;nm&quot;: &quot;Des centaines de millions d&#x27;euros pour structurer la ...&quot;, &quot;a&quot;: 380000000.0}]}" style="left:68.75%;top:33.33%;width:15.62%;height:40.00%;background:rgb(231,106,36);color:#fff"><span class="ihm-n">Industrial Tech &amp; Manufacturing</span><span class="ihm-c">3 ops</span></a><a class="ihm-t" href="/actualites/operations/secteur/fintech/" data-hm="{&quot;v&quot;: &quot;FinTech&quot;, &quot;n&quot;: 3, &quot;items&quot;: [{&quot;nm&quot;: &quot;All Venture Capital News and Press Releases ...&quot;, &quot;a&quot;: 0.0}, {&quot;nm&quot;: &quot;List of Series A Investors and Venture Capital Firms [2026]&quot;, &quot;a&quot;: 1104000.0}, {&quot;nm&quot;: &quot;Eurazeo frappe fort en dette privée&quot;, &quot;a&quot;: 0.0}]}" style="left:84.38%;top:33.33%;width:15.62%;height:40.00%;background:rgb(231,106,36);color:#fff"><span class="ihm-n">FinTech</span><span class="ihm-c">3 ops</span></a><a class="ihm-t" href="/actualites/operations/secteur/construction-and-proptech/" data-hm="{&quot;v&quot;: &quot;Construction &amp; PropTech&quot;, &quot;n&quot;: 1, &quot;items&quot;: [{&quot;nm&quot;: &quot;McCraney Property Company and AEW secure $60.1M in ...&quot;, &quot;a&quot;: 55292000.0}]}" style="left:68.75%;top:73.33%;width:15.63%;height:13.33%;background:rgb(222,74,37);color:#fff"><span class="ihm-n">Construction &amp; PropTech</span><span class="ihm-c">1 ops</span></a><a class="ihm-t" href="/actualites/operations/secteur/healthtech-and-digital-health/" data-hm="{&quot;v&quot;: &quot;HealthTech &amp; Digital Health&quot;, &quot;n&quot;: 1, &quot;items&quot;: [{&quot;nm&quot;: &quot;GLAS supports acquisition financing for Valtecne&quot;, &quot;a&quot;: 0.0}]}" style="left:68.75%;top:86.67%;width:15.63%;height:13.33%;background:rgb(222,74,37);color:#fff"><span class="ihm-n">HealthTech &amp; Digital Health</span><span class="ihm-c">1 ops</span></a><a class="ihm-t" href="/actualites/operations/secteur/the-physical-world/" data-hm="{&quot;v&quot;: &quot;The Physical World&quot;, &quot;n&quot;: 1, &quot;items&quot;: [{&quot;nm&quot;: &quot;Tower Semiconductor and Semtech Expand SiGe ...&quot;, &quot;a&quot;: 0.0}]}" style="left:84.38%;top:73.33%;width:15.62%;height:13.33%;background:rgb(222,74,37);color:#fff"><span class="ihm-n">The Physical World</span><span class="ihm-c">1 ops</span></a><a class="ihm-t" href="/actualites/operations/secteur/retail-and-e-commerce-tech/" data-hm="{&quot;v&quot;: &quot;Retail &amp; E-commerce Tech&quot;, &quot;n&quot;: 1, &quot;items&quot;: [{&quot;nm&quot;: &quot;Actualité - Acquisition - 2026 - page 1 sur 2&quot;, &quot;a&quot;: 0.0}]}" style="left:84.38%;top:86.67%;width:15.63%;height:13.33%;background:rgb(222,74,37);color:#fff"><span class="ihm-n">Retail &amp; E-commerce Tech</span><span class="ihm-c">1 ops</span></a></div></div><script>(function(){var w=document.getElementById("ihm");if(!w)return;var tip=document.createElement("div");tip.className="sp-tip";tip.hidden=true;w.appendChild(tip);function fmtAmt(v){v=+v||0;if(v<=0)return"";if(v>=1e9)return (v/1e9).toFixed(1).replace(/\.0$/,"")+" €bn";if(v>=1e6)return Math.round(v/1e6)+" €m";return Math.round(v/1e3)+" €k";}function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");}w.addEventListener("mousemove",function(ev){var t=ev.target&&ev.target.closest?ev.target.closest(".ihm-t"):null;if(!t){tip.hidden=true;return;}var d;try{d=JSON.parse(t.getAttribute("data-hm"));}catch(e){tip.hidden=true;return;}var rws=d.items.map(function(it){return '<div class="sp-tip-r"><span>'+esc(it.nm)+'</span><b>'+(fmtAmt(it.a)||'—')+'</b></div>';}).join('');var more=d.n>d.items.length?'<div class="sp-tip-m">+ '+(d.n-d.items.length)+' more…</div>':'';tip.innerHTML='<div class="sp-tip-h">'+esc(d.v)+' — '+d.n+' deal'+(d.n>1?'s':'')+'</div>'+rws+more;tip.hidden=false;var rc=w.getBoundingClientRect();var x=ev.clientX-rc.left,y=ev.clientY-rc.top;var tw=tip.offsetWidth||240;tip.style.left=Math.max(0,Math.min(rc.width-tw,x-tw/2))+"px";tip.style.top=Math.max(14,y-12)+"px";});w.addEventListener("mouseleave",function(){tip.hidden=true;});})();</script></details><p class="pp-ck-cta"><a href="/en/actualites/?jour=2026-10-14">Open this edition in the cockpit →</a><span>Every deal of the day, unfolded, evaluable in one click.</span></p><div class="ed-chapeau"><p>October 14 opens with a discreet but clear signal: capital continues to flow into invisible infrastructure layers — the one that automates commercial relations for small businesses, the one that certifies payments between autonomous agents, the one that provides access to written text for those previously excluded. Meanwhile, Netflix takes another step in its transformation into a premium sports rights operator. No mega-deals today; rather, a geography of capital moving towards high-potential niche markets with deep roots.</p></div>
@@ -1734,10 +1755,23 @@ var D={
  en:{home:"Home",login:"Log in",news:"News",direct:"Live",marches:"Sector watch",marchesFooter:"Live by sector",dealflow:"My deal flow",analysis:"Analysis",research:"Research",mindmaps:"Mindmaps",dashboard:"Open dashboard",acct:"Connected",mSettings:"Settings",mPipeline:"My deal flow",mDashboard:"Dashboard",logout:"Log out",tagline:"Your next investment.",insights:"Explore",account:"Account",legal:"Legal",terms:"Terms",privacy:"Privacy",bottom:"© 2026 Proplace",memoAskTitle:"Want a detailed, personalized memo on this company?",memoAskBtn:"⚡ Request a detailed, personalized memo",memoCtaP:"Get a strategy call, or follow our deal flow.",memoCtaCall:"Schedule a strategy call",memoCtaFlow:"Subscribe to deal flow",memoCtaSub:"Daily M&A deals & fundraises we assess, by sector.",ops:"Deals",allOps:"🌍 All deals",fundr:"Fundraisings",bySector:"🗂 By sector",dayAnalysis:"📰 Today's full deal analysis",subscribe:"📬 Subscribe",analysisOfDay:"Analysis of the day",seeAllOps:"→ See all of today's deals, sorted by sector",backAllNews:"← All news",backAllSectors:"← All sectors",allOpsArrow:"All deals →",allLbl:"All",mnaLbl:"Mergers & acquisitions",fundraisingsLbl:"Fundraisings"},
  fr:{home:"Accueil",login:"Se connecter",news:"Actualités",direct:"Live",directFooter:"En direct",marches:"Veille sectorielle",marchesFooter:"En direct par secteur",dealflow:"Mon deal flow",analysis:"Analyses",research:"La recherche",mindmaps:"Mindmaps",dashboard:"Ouvrir le dashboard",acct:"Connecté",mSettings:"Paramètres",mPipeline:"Mon deal flow",mDashboard:"Tableau de bord",logout:"Se déconnecter",tagline:"Votre prochain investissement.",insights:"Explorer",account:"Compte",legal:"Légal",terms:"Conditions",privacy:"Confidentialité",bottom:"© 2026 Proplace",memoAskTitle:"Vous voulez un mémo détaillé et personnalisé sur cette société ?",memoAskBtn:"⚡ Demander un mémo détaillé et personnalisé",memoCtaP:"Prenez un appel stratégique, ou suivez notre deal flow.",memoCtaCall:"Prendre un RDV stratégique",memoCtaFlow:"S'abonner au deal flow",memoCtaSub:"Actualité M&A & levées de fonds quotidiennes, selon votre secteur.",ops:"Opérations",allOps:"🌍 Toutes les opérations",fundr:"Levées",bySector:"🗂 Par secteur",dayAnalysis:"📰 L'analyse de toutes les opérations du jour",subscribe:"📬 S'abonner",analysisOfDay:"Analyse du jour",seeAllOps:"→ Voir toutes les opérations du jour, classées par secteur",backAllNews:"← Toutes les actualités",backAllSectors:"← Tous les secteurs",allOpsArrow:"Toutes les opérations →",allLbl:"Tout",mnaLbl:"Fusions & acquisitions",fundraisingsLbl:"Levées de fonds"}
 };
-function getLang(){if(/^[/]en(?:[/]|$)/.test(location.pathname))return "en";
-if(/^[/]fr(?:[/]|$)/.test(location.pathname))return "fr";
-try{var v=localStorage.getItem("proplace_lang");if(v==="en"||v==="fr")return v;}catch(e){}
-return "en";}
+/* 24/12/2026 (Alexandre) — UN LIEN FRANÇAIS S'OUVRE EN FRANÇAIS. /actualites, /research et
+   /veille sont françaises à leur adresse (l'anglais vit sous /en/) : quand le visiteur arrive
+   du dehors (Google, LinkedIn, e-mail, adresse tapée), l'adresse décide, comme elle décide déjà
+   pour /en/. La langue enregistrée ne compte que s'il vient d'une autre page du site : elle est
+   écrite à chaque affichage, elle ne prouve pas un choix. `?lang=en|fr` l'emporte (même règle
+   que le site React) : le bouton EN|FR l'écrit sur une page bilingue à une seule adresse. */
+function inside(){try{return new URL(document.referrer).origin===location.origin;}catch(e){return false;}}
+function getLang(){var p=location.pathname,v=null,m;
+if(/^[/]en(?:[/]|$)/.test(p))return "en";
+if(/^[/]fr(?:[/]|$)/.test(p))return "fr";
+try{v=localStorage.getItem("proplace_lang");}catch(e){}
+if(v!=="en"&&v!=="fr")v=null;
+if(!/^[/](?:actualites|research|veille)(?:[/]|$)/.test(p))return v||"en";
+m=/[?&]lang=(en|fr)(?=&|$)/.exec(location.search);if(m)return m[1];
+return inside()&&v||"fr";}
+/* Tout de suite, sans attendre init() : les scripts du corps lisent cette clé avant lui. */
+try{localStorage.setItem("proplace_lang",getLang());}catch(e){}
 function auth(lang){var t=D[lang];var c;try{c=document.cookie.split("; ").filter(function(r){return r.indexOf("proplace_auth=")===0;})[0];}catch(e){}
 var s=null;if(c){try{s=JSON.parse(atob(decodeURIComponent(c.split("=")[1])));}catch(e){}}
 if(s&&s.fund_type){
@@ -1865,6 +1899,10 @@ try{localStorage.setItem("proplace_lang",l);}catch(e){}
 var here=(location.origin+location.pathname).replace(/\/+$/,"");
 var alt=altUrl(l);
 if(alt&&alt!==here){location.href=alt;return;}
+/* page bilingue à une seule adresse : le choix s'écrit dans l'adresse, il tient au rechargement
+   et le lien copié s'ouvre dans la même langue. */
+try{if(/^[/](?:actualites|research|veille)(?:[/]|$)/.test(location.pathname)){var q=new URLSearchParams(location.search);
+q.set("lang",l);history.replaceState(history.state,"",location.pathname+"?"+q+location.hash);}}catch(e){}
 apply(l);}
 function init(){var _pl=getLang();
 /* Respecte la préférence de langue DÈS LE CHARGEMENT : si CETTE page a une version dans la
@@ -1873,13 +1911,17 @@ function init(){var _pl=getLang();
    26/07 (« je suis en EN et je vois l'article en français »). Les pages bilingues à span
    (sans alternate distinct) ne redirigent pas : altUrl renvoie "" → apply() bascule les spans. */
 try{var _alt=altUrl(_pl);var _here=(location.origin+location.pathname).replace(/\/+$/,"");
-if(_alt&&_alt!==_here){location.replace(_alt);return;}}catch(e){}
+if(_alt&&_alt!==_here){location.replace(_alt+"/"+location.search+location.hash);return;}}catch(e){}
 apply(_pl);
 if(!window.__ppAcctDoc){window.__ppAcctDoc=1;
 document.addEventListener("click",closeAcct);
 document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.keyCode===27)closeAcct();});
 window.addEventListener("resize",closeAcct);
-window.addEventListener("scroll",onScrollAcct,true);}
+window.addEventListener("scroll",onScrollAcct,true);
+/* « Version française » / « English version » dans le corps : un choix, comme le bouton EN|FR.
+   Sans ça, la page française lisait la langue anglaise enregistrée et renvoyait à l'anglais. */
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest('a[hreflang="fr"],a[hreflang="en"]'):null;
+if(a)try{localStorage.setItem("proplace_lang",a.getAttribute("hreflang"));}catch(x){}},true);}
 Array.prototype.forEach.call(document.querySelectorAll(".pph-lang button"),function(b){b.addEventListener("click",function(){go(b.getAttribute("data-lang"));});});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();</script><style>
