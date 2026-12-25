@@ -12,6 +12,9 @@
       (function () {
         var p = location.pathname;
         if (p !== '/fr/actualites' && p.indexOf('/fr/actualites/') !== 0) return;
+        /* 24/12 — un lien français s'ouvre en français : la page d'arrivée voit ce relais comme
+           une page du site et suivrait sinon la langue enregistrée (site_publish, getLang). */
+        try { localStorage.setItem('proplace_lang', 'fr'); } catch (e) { /* stockage refusé */ }
         location.replace(p.slice(3) + location.search + location.hash);
       })();
     </script>
@@ -52,7 +55,7 @@
         "query-input":"required name=search_term_string"}}
     ]}
     </script>
-    <script type="module" crossorigin src="/assets/index-DZypx5Tn.js"></script>
+    <script type="module" crossorigin src="/assets/index-uq7fpKWh.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-DPMIYgBa.css">
     <meta name="robots" content="noindex,nofollow" />
   </head>

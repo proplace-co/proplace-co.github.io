@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qwDDP9ti0czy6FhzVRV0slj8UV2a97LW4btdDjQMH/8='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src https://alexandre-79537--proplace-chat-proxy-fastapi-app.modal.run; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-US2giT3007FzNso2oS5TEectOvj5hL0ymUUBeg2DeSo='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src https://alexandre-79537--proplace-chat-proxy-fastapi-app.modal.run; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'" />
     <!-- Absorbe les partages vers /fr/actualites/… — AVANT React, sinon la route `*` de
          App.tsx rend l'accueil (en HTTP 404 : ce shell sert aussi de 404.html). `/fr/` est
          le préfixe de la SPA ; les pages éditoriales vivent SANS préfixe (/actualites/…).
@@ -13,6 +13,9 @@
       (function () {
         var p = location.pathname;
         if (p !== '/fr/actualites' && p.indexOf('/fr/actualites/') !== 0) return;
+        /* 24/12 — un lien français s'ouvre en français : la page d'arrivée voit ce relais comme
+           une page du site et suivrait sinon la langue enregistrée (site_publish, getLang). */
+        try { localStorage.setItem('proplace_lang', 'fr'); } catch (e) { /* stockage refusé */ }
         location.replace(p.slice(3) + location.search + location.hash);
       })();
     </script>
@@ -53,7 +56,7 @@
         "query-input":"required name=search_term_string"}}
     ]}
     </script>
-    <script type="module" crossorigin src="/assets/index-DZypx5Tn.js"></script>
+    <script type="module" crossorigin src="/assets/index-uq7fpKWh.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-DPMIYgBa.css">
   </head>
   <body>
