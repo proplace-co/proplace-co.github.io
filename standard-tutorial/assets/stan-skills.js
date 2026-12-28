@@ -365,7 +365,7 @@ window.SKILLS_TAB_LAYOUT = [
       { type: "skill", key: "exec", name: "Executive summary 1 page", desc: "Synth\u00e8se 1 page format IC : opportunit\u00e9, th\u00e8se, m\u00e9triques cl\u00e9s, recommandation." },
       { type: "skill", key: "slides", name: "Slides comit\u00e9 5 pages", desc: "5 slides deal brief : cover, opportunit\u00e9, fit th\u00e8se, financials, recommandation." },
       { type: "skill", key: "lp", name: "Version LP board-ready", desc: "M\u00e9mo LP en anglais, donn\u00e9es sensibles filtr\u00e9es." },
-      { type: "directive", key: "dir_slides_ic", name: "\u26a1 Slides IC PowerPoint (Modal)", desc: "8 slides deal brief g\u00e9n\u00e9r\u00e9es via python-pptx \u2014 design S4BT \u2014 t\u00e9l\u00e9chargeable" },
+      { type: "directive", key: "dir_slides_ic", name: "\u26a1 Slides IC PowerPoint (Modal)", desc: "8 slides deal brief g\u00e9n\u00e9r\u00e9es via python-pptx \u2014 design Example Fund \u2014 t\u00e9l\u00e9chargeable" },
       { type: "directive", key: "dir_ic_memo", name: "\u26a1 M\u00e9mo IC Complet (10 pages)", desc: "M\u00e9mo IC board-ready 10 pages \u00b7 prompt pr\u00eat \u00e0 copier dans Claude Projects" }
     ]
   },
@@ -388,7 +388,7 @@ window.SKILLS_TAB_LAYOUT = [
       { type: "skill", key: "fairvalue", name: "Juste valeur (fair value)", desc: "EV estim\u00e9e calcul\u00e9e selon le multiple th\u00e8se." },
       { type: "skill", key: "board", name: "Notes board meeting", desc: "Structure vos notes de board en d\u00e9cisions / actions / next steps." },
       { type: "directive", key: "dir08", name: "\u26a1 Universal Sourcing Agent (Directive 08)", desc: "Agent autonome \u00b7 trouve 20 cibles similaires \u00b7 Exa + LinkedIn \u00b7 JSON structur\u00e9" },
-      { type: "directive", key: "dir_lp_report", name: "\u26a1 Rapport LP Trimestriel Complet", desc: "Format S4BT \u00b7 anglais \u00b7 donn\u00e9es KPI pr\u00e9-remplies" }
+      { type: "directive", key: "dir_lp_report", name: "\u26a1 Rapport LP Trimestriel Complet", desc: "Format Example Fund \u00b7 anglais \u00b7 donn\u00e9es KPI pr\u00e9-remplies" }
     ]
   }
 ];
@@ -437,7 +437,7 @@ window.DIRECTIVES = {
       return { company: deal.name, founder: "CEO", angle: deal.thesis_angle, arr: deal.arr };
     },
     prompt_template: function(p) {
-      return "R\u00e9dige un email d\u2019approche pour le CEO de " + p.company + " de la part d\u2019Alexandre Busson, Managing Partner S4BT.\n\nContexte S4BT : fonds M&A pan-europ\u00e9en qui construit un \u00e9cosyst\u00e8me d\u2019infrastructure voyage d\u2019affaires.\n\nContraintes STRICTES :\n- Jamais mentionner acquisition ou rachat\n- Ton naturel, pas corporate\n- Max 80 mots\n- Angle : \u00e9cosyst\u00e8me, compl\u00e9mentarit\u00e9, introduction\n- Objet : court, curiosit\u00e9 sans clickbait\n\nR\u00e9dige 3 variantes : directe / anecdote march\u00e9 / question ouverte.";
+      return "R\u00e9dige un email d\u2019approche pour le CEO de " + p.company + " de la part du Managing Partner d\u2019Example Fund.\n\nContexte Example Fund : fonds M&A pan-europ\u00e9en qui construit un \u00e9cosyst\u00e8me d\u2019infrastructure voyage d\u2019affaires.\n\nContraintes STRICTES :\n- Jamais mentionner acquisition ou rachat\n- Ton naturel, pas corporate\n- Max 80 mots\n- Angle : \u00e9cosyst\u00e8me, compl\u00e9mentarit\u00e9, introduction\n- Objet : court, curiosit\u00e9 sans clickbait\n\nR\u00e9dige 3 variantes : directe / anecdote march\u00e9 / question ouverte.";
     }
   },
 
@@ -457,7 +457,7 @@ window.DIRECTIVES = {
         earnout_amount: 2400000, earnout_years: 2,
         cost_synergy_pct: 0.30, revenue_synergy_pct: 0.20,
         hold_period_years: 5, fund_thesis: deal.thesis_angle || "hotel_content_expansion",
-        acquirer: deal.fund || "S4BT", currency: "EUR"
+        acquirer: deal.fund || "Example Fund", currency: "EUR"
       };
     },
     prompt_template: function(p) {
@@ -488,7 +488,7 @@ window.DIRECTIVES = {
       return { company: deal.name, arr: deal.arr, ev: deal.ev, recommendation: "CALL", date: new Date().toLocaleDateString("fr-FR") };
     },
     prompt_template: function(p) {
-      return "G\u00e9n\u00e8re les donn\u00e9es structur\u00e9es pour 8 slides IC sur " + p.company + ".\n\nSlide 1 : Cover \u00b7 " + p.company + " \u00b7 S4BT \u00b7 " + p.date + "\nSlide 2 : Opportunit\u00e9 (TAM, angle, timing)\nSlide 3 : Fit th\u00e8se\nSlide 4 : Traction (ARR " + p.arr + ", m\u00e9triques cl\u00e9s)\nSlide 5 : Structure deal (EV " + p.ev + ", earn-out)\nSlide 6 : Synergies\nSlide 7 : Risques top 3\nSlide 8 : Recommandation " + p.recommendation + " + next steps\n\nRetourne JSON avec title, subtitle, bullets[], note_speaker[] pour chaque slide.";
+      return "G\u00e9n\u00e8re les donn\u00e9es structur\u00e9es pour 8 slides IC sur " + p.company + ".\n\nSlide 1 : Cover \u00b7 " + p.company + " \u00b7 Example Fund \u00b7 " + p.date + "\nSlide 2 : Opportunit\u00e9 (TAM, angle, timing)\nSlide 3 : Fit th\u00e8se\nSlide 4 : Traction (ARR " + p.arr + ", m\u00e9triques cl\u00e9s)\nSlide 5 : Structure deal (EV " + p.ev + ", earn-out)\nSlide 6 : Synergies\nSlide 7 : Risques top 3\nSlide 8 : Recommandation " + p.recommendation + " + next steps\n\nRetourne JSON avec title, subtitle, bullets[], note_speaker[] pour chaque slide.";
     }
   },
 
@@ -542,7 +542,7 @@ window.DIRECTIVES = {
     modal_endpoint: "https://proplace-co--sourcing-agent.modal.run/skill/sourcing",
     params: function(deal) {
       return {
-        fund: deal.fund || "S4BT", thesis_angle: deal.thesis_angle,
+        fund: deal.fund || "Example Fund", thesis_angle: deal.thesis_angle,
         reference_company: deal.name, reference_arr: deal.arr,
         geography: "Europe", stage: "Series A - B",
         exclude: [deal.name], sources: ["exa_find_similar", "exa_semantic", "linkedin_search"],
@@ -559,7 +559,7 @@ window.DIRECTIVES = {
     engine: "copy_claude", output_type: "inject", inject_target: "sec-pm",
     description: "Plan op\u00e9rationnel 100 jours complet. Int\u00e9gration, gouvernance, synergies.",
     params: function(deal) {
-      return { company: deal.name, ev: deal.ev, synergies: "30% cost + 20% rev uplift", acquirer: deal.fund || "S4BT", systems: "Trevium, HotelHub" };
+      return { company: deal.name, ev: deal.ev, synergies: "30% cost + 20% rev uplift", acquirer: deal.fund || "Example Fund", systems: "Trevium, HotelHub" };
     },
     prompt_template: function(p) {
       return "G\u00e9n\u00e8re un plan 100 jours post-closing pour l\u2019acquisition de " + p.company + " par " + p.acquirer + " (EV " + p.ev + ").\n\nJ+0 \u00e0 J+30 : INT\u00c9GRATION SYST\u00c8MES\n- Audit API " + p.company + " / " + p.systems + " compatibility\n- Setup reporting commun\n- Introduction \u00e9quipes\n- Identify quick wins synergies\n\nJ+30 \u00e0 J+60 : GOUVERNANCE\n- Premi\u00e8re board meeting\n- D\u00e9finir KPIs portfolio\n- Plan recrutement\n- Activation partenariats " + p.systems + "\n\nJ+60 \u00e0 J+100 : SYNERGIES\n- Activer synergies co\u00fbt (" + p.synergies + ")\n- Premier pipeline co-selling\n- Rapport LP J+90\n\nFormat : tableaux avec owner, deadline, d\u00e9pendances, RAG status.";
