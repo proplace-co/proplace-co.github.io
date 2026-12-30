@@ -1,0 +1,1 @@
+import{cZ as n}from"./index-D61vyosT.js";function o(r){const t=n(r);if(!t)return"";try{return/\.[a-z][a-z0-9-]+$/i.test(new URL(t).hostname)?t:""}catch{return""}}function a(r){const t=(r||"").replace(/[^+0-9]/g,"");return/\d{5}/.test(t)?t:""}export{o as h,a as n};
